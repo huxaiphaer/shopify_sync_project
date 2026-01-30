@@ -1,0 +1,105 @@
+version: '3.8'
+
+services:
+  # Redis for Celery broker and result backend
+  redis:
+    image: redis:7-alpine
+    container_name: shopify-everstox-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - shopify-network
+
+  # Shopify-everstox connector application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopify-everstox-app
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./.processed_orders.json:/app/.processed_orders.json
+      - ./logs:/app/logs
+    networks:
+      - shopify-network
+    command: python -m shopify_connector.main
+
+  # Celery worker for async order processing
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopify-everstox-celery
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./.processed_orders.json:/app/.processed_orders.json
+      - ./logs:/app/logs
+    networks:
+      - shopify-network
+    command: celery -A shopify_connector.celery_app worker --loglevel=info --concurrency=2
+
+  # Celery Beat for scheduled tasks
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopify-everstox-beat
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - shopify-network
+    command: celery -A shopify_connector.celery_app beat --loglevel=info
+
+  # Flower for Celery monitoring (optional)
+  flower:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopify-everstox-flower
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+      - celery-worker
+    ports:
+      - "5555:5555"
+    networks:
+      - shopify-network
+    command: celery -A shopify_connector.celery_app flower --port=5555
+
+volumes:
+  redis_data:
+    driver: local
+
+networks:
+  shopify-network:
+    driver: bridge

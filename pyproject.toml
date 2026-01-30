@@ -1,0 +1,58 @@
+[tool.poetry]
+name = "shopify-everstox-connector"
+version = "0.1.0"
+description = "Shopify to everstox order connector"
+authors = ["Your Name <you@example.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.10"
+pydantic = {extras = ["email"], version = "^2.5.0"}
+pydantic-settings = "^2.1.0"
+email-validator = "^2.1.0"
+httpx = "^0.25.0"
+python-dotenv = "^1.0.0"
+ariadne-codegen = {extras = ["subscriptions"], version = "^0.13.0"}
+click = "^8.1.7"
+rich = "^13.7.0"
+celery = {extras = ["redis"], version = "^5.3.4"}
+redis = "^5.0.1"
+flower = "^2.0.1"
+django = "^5.0"
+django-extensions = "^3.2.3"
+django-model-utils = "^5.0.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.3"
+black = "^23.11.0"
+ruff = "^0.1.6"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ariadne-codegen]
+# Path to your GraphQL query files (.graphql)
+queries_path = "graphql/queries"
+# Path to the GraphQL schema file (SDL format .graphql or introspection .json)
+# For Shopify, you can download from: https://shopify.dev/docs/api/admin-graphql
+# Or use: python download_schema.py to create a minimal working schema
+schema_path = "graphql/schema.graphql"
+# Where to generate the typed Python client
+target_package_path = "shopify_connector/generated"
+target_package_name = "shopify_client"
+# Name of the generated client class
+client_name = "ShopifyGraphQLClient"
+# Include all input types and enums from schema
+include_all_inputs = false
+include_all_enums = false
+# Use Pydantic models for type safety
+plugins = ["pydantic"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310']
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

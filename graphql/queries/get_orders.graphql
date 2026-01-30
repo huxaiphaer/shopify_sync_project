@@ -1,0 +1,122 @@
+query GetOrders($query: String!, $first: Int!, $after: String) {
+  orders(query: $query, first: $first, after: $after) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        name
+        createdAt
+        updatedAt
+        email
+        tags
+        displayFinancialStatus
+        displayFulfillmentStatus
+        totalPriceSet {
+          shopMoney {
+            amount
+            currencyCode
+          }
+        }
+        subtotalPriceSet {
+          shopMoney {
+            amount
+            currencyCode
+          }
+        }
+        totalShippingPriceSet {
+          shopMoney {
+            amount
+            currencyCode
+          }
+        }
+        totalTaxSet {
+          shopMoney {
+            amount
+            currencyCode
+          }
+        }
+        totalDiscountsSet {
+          shopMoney {
+            amount
+            currencyCode
+          }
+        }
+        shippingAddress {
+          firstName
+          lastName
+          address1
+          address2
+          city
+          province
+          provinceCode
+          country
+          countryCode
+          zip
+          phone
+          company
+          latitude
+          longitude
+        }
+        billingAddress {
+          firstName
+          lastName
+          address1
+          address2
+          city
+          province
+          provinceCode
+          country
+          countryCode
+          zip
+          phone
+          company
+          latitude
+          longitude
+        }
+        lineItems(first: 100) {
+          edges {
+            node {
+              id
+              name
+              quantity
+              sku
+              title
+              variantTitle
+              fulfillableQuantity
+              fulfillmentStatus
+              originalUnitPriceSet {
+                shopMoney {
+                  amount
+                  currencyCode
+                }
+              }
+              discountedUnitPriceSet {
+                shopMoney {
+                  amount
+                  currencyCode
+                }
+              }
+              taxLines {
+                title
+                rate
+                priceSet {
+                  shopMoney {
+                    amount
+                    currencyCode
+                  }
+                }
+              }
+            }
+          }
+        }
+        customAttributes {
+          key
+          value
+        }
+      }
+    }
+  }
+}
